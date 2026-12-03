@@ -1,0 +1,25 @@
+.wp-block-elementary-dynamic-image.eldi-editor-placeholder {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 4px;
+	padding: 16px 12px;
+	background-color: #f6f7f7;
+	border: 1px dashed #949494;
+	text-align: center;
+	box-sizing: border-box;
+}
+
+.wp-block-elementary-dynamic-image .eldi-editor-label {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 13px;
+	font-weight: 500;
+	color: #1e1e1e;
+}
+
+.wp-block-elementary-dynamic-image .eldi-editor-meta {
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+	font-size: 11px;
+	color: #757575;
+}
