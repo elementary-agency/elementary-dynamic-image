@@ -19,8 +19,13 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'ELEMENTARY_DYNAMIC_IMAGE_VERSION', '1.0.0' );
-define( 'ELEMENTARY_DYNAMIC_IMAGE_PATH', plugin_dir_path( __FILE__ ) );
+if ( ! defined( 'ELEMENTARY_DYNAMIC_IMAGE_VERSION' ) ) {
+	define( 'ELEMENTARY_DYNAMIC_IMAGE_VERSION', '1.0.0' );
+}
+
+if ( ! defined( 'ELEMENTARY_DYNAMIC_IMAGE_PATH' ) ) {
+	define( 'ELEMENTARY_DYNAMIC_IMAGE_PATH', plugin_dir_path( __FILE__ ) );
+}
 
 /**
  * Registers the shared "Elementary" block category if not already present.
@@ -29,6 +34,10 @@ define( 'ELEMENTARY_DYNAMIC_IMAGE_PATH', plugin_dir_path( __FILE__ ) );
  * @return array Modified block categories.
  */
 function elementary_dynamic_image_register_category( $categories ) {
+	if ( ! is_array( $categories ) ) {
+		return array();
+	}
+
 	$existing_slugs = wp_list_pluck( $categories, 'slug' );
 
 	if ( in_array( 'elementary', $existing_slugs, true ) ) {
@@ -83,15 +92,20 @@ function elementary_dynamic_image_resolve_id( $raw_value ) {
 			return absint( $raw_value['id'] );
 		}
 		if ( isset( $raw_value['url'] ) && is_string( $raw_value['url'] ) ) {
-			return absint( attachment_url_to_postid( $raw_value['url'] ) );
+			$clean_url = esc_url_raw( trim( $raw_value['url'] ) );
+			return '' !== $clean_url ? absint( attachment_url_to_postid( $clean_url ) ) : 0;
 		}
 		if ( isset( $raw_value[0] ) && is_numeric( $raw_value[0] ) ) {
 			return absint( $raw_value[0] );
 		}
 	}
 
-	if ( is_string( $raw_value ) && ( 0 === strpos( $raw_value, 'http://' ) || 0 === strpos( $raw_value, 'https://' ) ) ) {
-		return absint( attachment_url_to_postid( $raw_value ) );
+	if ( is_string( $raw_value ) ) {
+		$trimmed = trim( $raw_value );
+		if ( 0 === strpos( $trimmed, 'http://' ) || 0 === strpos( $trimmed, 'https://' ) ) {
+			$clean_url = esc_url_raw( $trimmed );
+			return '' !== $clean_url ? absint( attachment_url_to_postid( $clean_url ) ) : 0;
+		}
 	}
 
 	return 0;
@@ -100,30 +114,45 @@ function elementary_dynamic_image_resolve_id( $raw_value ) {
 /**
  * Server-side render callback for the Dynamic Image block.
  *
- * @param array    $attributes Block attributes.
- * @param string   $content    Block default content.
- * @param WP_Block $block      Block instance.
+ * @param array         $attributes Block attributes.
+ * @param string        $content    Block default content.
+ * @param WP_Block|null $block      Block instance.
  * @return string Rendered HTML or empty string.
  */
 function elementary_dynamic_image_render_block( $attributes, $content, $block ) {
-	$meta_key = isset( $attributes['metaKey'] ) ? sanitize_text_field( trim( $attributes['metaKey'] ) ) : '';
+	if ( ! is_array( $attributes ) ) {
+		return '';
+	}
+
+	$meta_key = ( isset( $attributes['metaKey'] ) && is_string( $attributes['metaKey'] ) )
+		? sanitize_text_field( trim( $attributes['metaKey'] ) )
+		: '';
 
 	if ( '' === $meta_key || 0 === strpos( $meta_key, '_' ) || is_protected_meta( $meta_key, 'post' ) ) {
 		return '';
 	}
 
 	$post_id = 0;
-	if ( isset( $block->context['postId'] ) && absint( $block->context['postId'] ) > 0 ) {
+	if ( $block instanceof WP_Block && isset( $block->context['postId'] ) && absint( $block->context['postId'] ) > 0 ) {
 		$post_id = absint( $block->context['postId'] );
 	} elseif ( get_the_ID() ) {
 		$post_id = absint( get_the_ID() );
 	}
 
-	if ( 0 === $post_id || post_password_required( $post_id ) ) {
+	if ( 0 === $post_id ) {
 		return '';
 	}
 
-	if ( 'publish' !== get_post_status( $post_id ) && ! current_user_can( 'read_post', $post_id ) ) {
+	$target_post = get_post( $post_id );
+	if (
+		! ( $target_post instanceof WP_Post ) ||
+		! is_post_type_viewable( $target_post->post_type ) ||
+		post_password_required( $target_post )
+	) {
+		return '';
+	}
+
+	if ( 'publish' !== $target_post->post_status && ! current_user_can( 'read_post', $post_id ) ) {
 		return '';
 	}
 
@@ -131,6 +160,16 @@ function elementary_dynamic_image_render_block( $attributes, $content, $block ) 
 	$attachment_id = elementary_dynamic_image_resolve_id( $raw_meta );
 
 	if ( 0 === $attachment_id ) {
+		return '';
+	}
+
+	$attachment_post = get_post( $attachment_id );
+	if (
+		! ( $attachment_post instanceof WP_Post ) ||
+		'attachment' !== $attachment_post->post_type ||
+		! in_array( $attachment_post->post_status, array( 'inherit', 'publish' ), true ) ||
+		! wp_attachment_is_image( $attachment_post )
+	) {
 		return '';
 	}
 

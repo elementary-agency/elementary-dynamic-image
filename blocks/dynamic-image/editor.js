@@ -3,16 +3,7 @@
 	const { InspectorControls, useBlockProps } = wp.blockEditor;
 	const { PanelBody, TextControl, SelectControl } = wp.components;
 	const { createElement: el, Fragment } = wp.element;
-	const { __ } = wp.i18n;
-
-	const RATIO_LABELS = {
-		'auto': 'Original',
-		'1-1': '1:1',
-		'4-5': '4:5',
-		'3-4': '3:4',
-		'4-3': '4:3',
-		'16-9': '16:9',
-	};
+	const { __, sprintf } = wp.i18n;
 
 	registerBlockType( 'elementary/dynamic-image', {
 		apiVersion: 3,
@@ -28,13 +19,26 @@
 				className: 'eldi-editor-placeholder',
 			} );
 
-			const ratioText = RATIO_LABELS[ attributes.aspectRatio ] || 'Original';
+			const ratioLabels = {
+				'auto': __( 'Original', 'elementary-dynamic-image' ),
+				'1-1': '1:1',
+				'4-5': '4:5',
+				'3-4': '3:4',
+				'4-3': '4:3',
+				'16-9': '16:9',
+			};
+
+			const ratioText = ratioLabels[ attributes.aspectRatio ] || __( 'Original', 'elementary-dynamic-image' );
 			const summaryParts = [ ratioText ];
 
 			if ( attributes.aspectRatio !== 'auto' ) {
-				summaryParts.push( attributes.objectFit === 'contain' ? 'Contain' : 'Cover' );
+				summaryParts.push(
+					attributes.objectFit === 'contain'
+						? __( 'Contain', 'elementary-dynamic-image' )
+						: __( 'Cover', 'elementary-dynamic-image' )
+				);
 			}
-			summaryParts.push( attributes.imageSize.toUpperCase() );
+			summaryParts.push( ( attributes.imageSize || 'full' ).toUpperCase() );
 
 			return el(
 				Fragment,
@@ -127,7 +131,11 @@
 						'span',
 						{ className: 'eldi-editor-label' },
 						attributes.metaKey
-							? __( 'Target: ', 'elementary-dynamic-image' ) + attributes.metaKey
+							? sprintf(
+									/* translators: %s: Custom field (post meta) key name. */
+									__( 'Target: %s', 'elementary-dynamic-image' ),
+									attributes.metaKey
+							  )
 							: __( 'Dynamic Image — Set Meta Key in Sidebar', 'elementary-dynamic-image' )
 					),
 					attributes.metaKey &&

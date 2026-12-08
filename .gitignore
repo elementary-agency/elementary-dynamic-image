@@ -1,16 +1,6 @@
-# OS metadata
 .DS_Store
 Thumbs.db
-._*
-__MACOSX/
-
-# Editor directories
 .vscode/
 .idea/
-
-# Dependencies & logs
-node_modules/
-*.log
-
-# Archives
+dist/
 *.zip

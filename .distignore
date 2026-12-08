@@ -1,0 +1,13 @@
+/.git
+/.github
+/.gitignore
+/.distignore
+/.wordpress-org
+/.editorconfig
+/.vscode
+/.idea
+/dist
+README.md
+*.zip
+.DS_Store
+Thumbs.db
