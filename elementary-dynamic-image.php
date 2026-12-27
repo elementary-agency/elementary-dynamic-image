@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Elementary Dynamic Image – Custom Field Image for FSE
  * Plugin URI:        https://github.com/elementary-agency/elementary-dynamic-image
- * Description:       Display high-resolution dynamic images from custom post meta fields in Full Site Editing templates and Query Loops.
- * Version:           1.0.0
+ * Description:       [Discontinued — Moved to Elementary Blocks] Display high-resolution dynamic images from custom post meta fields in Full Site Editing templates and Query Loops.
+ * Version:           1.0.1
  * Requires at least: 6.4
  * Requires PHP:      7.4
  * Author:            Elementary Agency
@@ -20,7 +20,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 if ( ! defined( 'ELEMENTARY_DYNAMIC_IMAGE_VERSION' ) ) {
-	define( 'ELEMENTARY_DYNAMIC_IMAGE_VERSION', '1.0.0' );
+	define( 'ELEMENTARY_DYNAMIC_IMAGE_VERSION', '1.0.1' );
 }
 
 if ( ! defined( 'ELEMENTARY_DYNAMIC_IMAGE_PATH' ) ) {
@@ -229,3 +229,31 @@ function elementary_dynamic_image_render_block( $attributes, $content, $block ) 
 		$image_html
 	);
 }
+
+/**
+ * Displays a deprecation notice on the Plugins screen directing administrators to Elementary Blocks.
+ */
+if ( ! function_exists( 'elementary_dynamic_image_deprecation_admin_notice' ) ) {
+	function elementary_dynamic_image_deprecation_admin_notice() {
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		if ( ! $screen || 'plugins' !== $screen->id || ! current_user_can( 'install_plugins' ) ) {
+			return;
+		}
+
+		$install_url = admin_url( 'plugin-install.php?s=Elementary+Blocks&tab=search&type=term' );
+		?>
+		<div class="notice notice-warning is-dismissible">
+			<p>
+				<strong><?php echo esc_html( 'Elementary Dynamic Image' ); ?>:</strong>
+				<?php echo esc_html__( 'Standalone development of this plugin has ended and continues as Elementary Blocks.', 'elementary-dynamic-image' ); ?>
+				<a href="<?php echo esc_url( $install_url ); ?>"><?php echo esc_html__( 'Install Elementary Blocks', 'elementary-dynamic-image' ); ?></a>
+				|
+				<a href="<?php echo esc_url( 'https://wordpress.org/plugins/elementary-blocks/' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'WordPress.org', 'elementary-dynamic-image' ); ?></a>
+				|
+				<a href="<?php echo esc_url( 'https://github.com/elementary-agency/elementary-blocks' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'GitHub', 'elementary-dynamic-image' ); ?></a>
+			</p>
+		</div>
+		<?php
+	}
+}
+add_action( 'admin_notices', 'elementary_dynamic_image_deprecation_admin_notice' );

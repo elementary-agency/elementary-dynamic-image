@@ -4,13 +4,17 @@ Tags: block, custom-fields, dynamic-image, fse, post-meta
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
 Display high-resolution dynamic images from custom post meta fields in Full Site Editing (FSE) templates and Query Loops.
 
 == Description ==
+
+**IMPORTANT — Discontinued & Moved to Elementary Blocks:** Standalone development of **Elementary Dynamic Image** has ended. Active development continues in **[Elementary Blocks](https://wordpress.org/plugins/elementary-blocks/)** ([GitHub Repository](https://github.com/elementary-agency/elementary-blocks)).
+
+To migrate without losing existing blocks, deactivate Elementary Dynamic Image first, then install and activate Elementary Blocks — your existing elementary/dynamic-image blocks are recognized automatically.
 
 **Elementary Dynamic Image** is a lightweight, zero-dependency dynamic block designed for Full Site Editing (FSE) templates, Custom Post Types (CPTs), and Query Loops.
 
@@ -49,5 +53,14 @@ Yes. The block inherits `postId` context automatically, rendering the correspond
 
 == Changelog ==
 
+= 1.0.1 =
+* Discontinued standalone plugin: active development has moved to Elementary Blocks (https://wordpress.org/plugins/elementary-blocks/).
+* Added migration guidance and Plugins screen notice directing users to Elementary Blocks (https://github.com/elementary-agency/elementary-blocks).
+
 = 1.0.0 =
 * Initial public release.
+
+== Upgrade Notice ==
+
+= 1.0.1 =
+Standalone development has ended. Active development continues as Elementary Blocks (https://wordpress.org/plugins/elementary-blocks/).

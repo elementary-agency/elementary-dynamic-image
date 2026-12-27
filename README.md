@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **Obsolete — Continued as Elementary Blocks:** Standalone development of **Elementary Dynamic Image** has ended. Active development continues in **[Elementary Blocks](https://wordpress.org/plugins/elementary-blocks/)**.
+> - **WordPress.org:** https://wordpress.org/plugins/elementary-blocks/
+> - **GitHub:** https://github.com/elementary-agency/elementary-blocks (`https://github.com/elementary-agency/elementary-blocks.git`)
+
 # Elementary Dynamic Image
 
 Dynamic custom field image block for Full Site Editing (FSE) with aspect ratio, resolution, and Query Loop support.

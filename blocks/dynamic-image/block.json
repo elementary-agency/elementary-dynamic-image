@@ -2,14 +2,23 @@
 	"$schema": "https://schemas.wp.org/trunk/block.json",
 	"apiVersion": 3,
 	"name": "elementary/dynamic-image",
-	"version": "1.0.0",
+	"version": "1.0.1",
 	"title": "Elementary Dynamic Image",
 	"category": "elementary",
 	"icon": "format-image",
 	"description": "Display a high-resolution image from a custom post meta field.",
-	"keywords": [ "dynamic", "image", "meta", "custom field", "catalog" ],
+	"keywords": [
+		"dynamic",
+		"image",
+		"meta",
+		"custom field",
+		"catalog"
+	],
 	"textdomain": "elementary-dynamic-image",
-	"usesContext": [ "postId", "postType" ],
+	"usesContext": [
+		"postId",
+		"postType"
+	],
 	"attributes": {
 		"metaKey": {
 			"type": "string",
@@ -34,7 +43,10 @@
 	},
 	"supports": {
 		"html": false,
-		"align": [ "wide", "full" ],
+		"align": [
+			"wide",
+			"full"
+		],
 		"spacing": {
 			"margin": true,
 			"padding": true
